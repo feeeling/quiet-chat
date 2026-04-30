@@ -111,6 +111,31 @@
 - **存储**：localStorage + sessionStorage
 - **API**：DeepSeek Chat Completions API
 
+## 意图框架
+
+**意图核心**：做一个quiet chat工具
+
+**"quiet"的含义**：
+- 安静 - 不被打扰
+- 专注 - 不分散注意力
+- 简洁 - 不复杂
+- 私密 - 不公开
+
+**意图约束**：
+- 不能有社交功能 - 保持私密
+- 不能有通知打扰 - 保持安静
+- 不能有复杂设置 - 保持简洁
+- 不能有广告 - 保持专注
+
+**意图验证**：
+- 每个功能都要经过意图验证
+- 每个决策都要回溯到意图
+- 不符合意图的功能不应该添加
+
+详见：[intent-framework.md](intent-framework.md)、[intent-validation.md](intent-validation.md)
+
+---
+
 ## 文件结构
 
 ### 开发版（多文件）
@@ -128,6 +153,8 @@ deepseek-chat/
 ├── build.bat       # 构建脚本
 ├── dist/           # 发布目录
 │   └── deepseek-chat.html  # 单文件版本
+├── intent-framework.md  # 意图框架
+├── intent-validation.md # 意图验证清单
 └── README.md       # 使用说明
 ```
 
