@@ -1,4 +1,4 @@
-// DeepSeek对话工具配置文件
+// Quiet Chat - 轻量化AI对话工具配置文件
 const CONFIG = {
   // API配置
   api: {
