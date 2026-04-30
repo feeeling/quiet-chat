@@ -132,7 +132,7 @@
 - 每个决策都要回溯到意图
 - 不符合意图的功能不应该添加
 
-详见：[intent-framework.md](intent-framework.md)、[intent-validation.md](intent-validation.md)
+详见：[quiet-chat-design.md](../docs/quiet-chat-design.md)
 
 ---
 

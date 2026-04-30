@@ -9,6 +9,9 @@
 conversations/
 *.json
 
+# 设计文档（给自己看，不提交到github）
+docs/
+
 # 系统文件
 .DS_Store
 Thumbs.db
