@@ -1,0 +1,3148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DeepSeek对话工具</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>">
+  <style>
+    /* DeepSeek对话工具样式 */
+
+    /* 全局样式 */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --primary-color: #1890FF;
+      --success-color: #52C41A;
+      --warning-color: #FA8C16;
+      --error-color: #FF4D4F;
+      --text-color: #333333;
+      --text-secondary: #666666;
+      --bg-color: #FFFFFF;
+      --bg-secondary: #F5F5F5;
+      --border-color: #E8E8E8;
+      --shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    /* 暗色主题 */
+    .dark {
+      --text-color: #FFFFFF;
+      --text-secondary: #AAAAAA;
+      --bg-color: #1A1A1A;
+      --bg-secondary: #2D2D2D;
+      --border-color: #404040;
+      --shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      line-height: 1.6;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 顶部导航 */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 20px;
+      background-color: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-color);
+      box-shadow: var(--shadow);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo {
+      font-size: 20px;
+      font-weight: bold;
+      color: var(--primary-color);
+    }
+
+    /* 模型选择 */
+    .model-select {
+      padding: 6px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .model-select:focus {
+      outline: none;
+      border-color: var(--primary-color);
+    }
+
+    /* 按钮样式 */
+    .btn {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background-color: var(--primary-color);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background-color: #40A9FF;
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-secondary);
+      color: var(--text-color);
+      border: 1px solid var(--border-color);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--border-color);
+    }
+
+    .btn-sm {
+      padding: 4px 8px;
+      font-size: 12px;
+    }
+
+    .btn-icon {
+      padding: 8px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 18px;
+      border-radius: 6px;
+    }
+
+    .btn-icon:hover {
+      background-color: var(--bg-secondary);
+    }
+
+    /* 主容器 */
+    .main-container {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* 侧边栏 */
+    .sidebar {
+      width: 250px;
+      background-color: var(--bg-secondary);
+      border-right: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sidebar-header {
+      padding: 15px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .session-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+    }
+
+    .session-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      margin-bottom: 5px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .session-item:hover {
+      background-color: var(--border-color);
+    }
+
+    .session-item.active {
+      background-color: var(--primary-color);
+      color: white;
+    }
+
+    .session-name {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .session-delete {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 16px;
+    }
+
+    .session-delete:hover {
+      background-color: rgba(255, 77, 79, 0.1);
+      color: var(--error-color);
+    }
+
+    /* 对话区域 */
+    .chat-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .conversation-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      background-color: var(--bg-color);
+    }
+
+    /* 消息样式 */
+    .message {
+      margin-bottom: 20px;
+      max-width: 80%;
+    }
+
+    .message.user {
+      margin-left: auto;
+    }
+
+    .message.assistant {
+      margin-right: auto;
+    }
+
+    .message-content {
+      padding: 12px 16px;
+      border-radius: 12px;
+      line-height: 1.6;
+      word-wrap: break-word;
+    }
+
+    .message.user .message-content {
+      background-color: var(--primary-color);
+      color: white;
+      border-bottom-right-radius: 4px;
+    }
+
+    .message.assistant .message-content {
+      background-color: var(--bg-secondary);
+      color: var(--text-color);
+      border-bottom-left-radius: 4px;
+    }
+
+    .message-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .message.user .message-meta {
+      justify-content: flex-end;
+    }
+
+    .message-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .message-actions button {
+      padding: 4px 8px;
+      background: none;
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      font-size: 12px;
+      cursor: pointer;
+      color: var(--text-secondary);
+      transition: all 0.2s;
+    }
+
+    .message-actions button:hover {
+      background-color: var(--bg-secondary);
+      border-color: var(--primary-color);
+      color: var(--primary-color);
+    }
+
+    /* 高亮消息 */
+    .message.highlight {
+      animation: highlight 2s ease-out;
+    }
+
+    @keyframes highlight {
+      0% {
+        box-shadow: 0 0 0 2px var(--primary-color);
+      }
+      100% {
+        box-shadow: none;
+      }
+    }
+
+    /* 流式输出区域 */
+    .stream-output {
+      min-height: 100px;
+      padding: 15px;
+      margin: 10px 0;
+      background-color: var(--bg-secondary);
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+
+    .reasoning-content {
+      margin-bottom: 15px;
+      padding: 10px;
+      background-color: rgba(24, 144, 255, 0.05);
+      border-radius: 6px;
+      border-left: 3px solid var(--primary-color);
+    }
+
+    .reasoning-header {
+      font-weight: bold;
+      margin-bottom: 8px;
+      color: var(--primary-color);
+    }
+
+    .response-content {
+      padding: 10px;
+      background-color: rgba(82, 196, 26, 0.05);
+      border-radius: 6px;
+      border-left: 3px solid var(--success-color);
+    }
+
+    /* 输入区域 */
+    .input-area {
+      padding: 15px 20px;
+      background-color: var(--bg-secondary);
+      border-top: 1px solid var(--border-color);
+    }
+
+    /* 温度控制 */
+    .temperature-control {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 12px;
+      padding: 10px;
+      background-color: var(--bg-color);
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+
+    .temperature-slider {
+      flex: 1;
+      height: 6px;
+      -webkit-appearance: none;
+      appearance: none;
+      background: linear-gradient(to right, var(--success-color), var(--warning-color), var(--error-color));
+      border-radius: 3px;
+      outline: none;
+    }
+
+    .temperature-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--primary-color);
+      cursor: pointer;
+      border: 2px solid white;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .temperature-display {
+      font-size: 14px;
+      font-weight: bold;
+      color: var(--primary-color);
+      min-width: 50px;
+    }
+
+    .temperature-description {
+      font-size: 12px;
+      color: var(--text-secondary);
+      min-width: 150px;
+    }
+
+    /* 输入框容器 */
+    .input-container {
+      display: flex;
+      gap: 10px;
+    }
+
+    .message-input {
+      flex: 1;
+      padding: 12px 16px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      font-size: 14px;
+      line-height: 1.5;
+      resize: none;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      min-height: 50px;
+      max-height: 150px;
+    }
+
+    .message-input:focus {
+      outline: none;
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2);
+    }
+
+    .message-input::placeholder {
+      color: var(--text-secondary);
+    }
+
+    .send-btn {
+      padding: 12px 24px;
+      background-color: var(--primary-color);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background-color 0.2s;
+      align-self: flex-end;
+    }
+
+    .send-btn:hover {
+      background-color: #40A9FF;
+    }
+
+    .send-btn:disabled {
+      background-color: var(--border-color);
+      cursor: not-allowed;
+    }
+
+    .stop-btn {
+      display: none;
+      padding: 12px 24px;
+      background-color: var(--error-color);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background-color 0.2s;
+      align-self: flex-end;
+    }
+
+    .stop-btn:hover {
+      background-color: #FF7875;
+    }
+
+    /* 分支地图 */
+    .branch-map {
+      position: fixed;
+      top: 0;
+      right: -400px;
+      width: 400px;
+      height: 100vh;
+      background-color: var(--bg-color);
+      border-left: 1px solid var(--border-color);
+      box-shadow: -2px 0 8px rgba(0, 0, 0, 0.1);
+      transition: right 0.3s ease;
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .branch-map.visible {
+      right: 0;
+    }
+
+    .branch-map-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 15px;
+      border-bottom: 1px solid var(--border-color);
+      background-color: var(--bg-secondary);
+    }
+
+    .branch-map-title {
+      font-size: 16px;
+      font-weight: bold;
+      color: var(--text-color);
+    }
+
+    .branch-map-close {
+      background: none;
+      border: none;
+      font-size: 20px;
+      cursor: pointer;
+      color: var(--text-secondary);
+      padding: 4px 8px;
+      border-radius: 4px;
+    }
+
+    .branch-map-close:hover {
+      background-color: var(--border-color);
+    }
+
+    .branch-map-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 15px;
+    }
+
+    /* 树节点 */
+    .tree-node {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      margin-bottom: 5px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.2s;
+      border: 1px solid transparent;
+    }
+
+    .tree-node:hover {
+      background-color: var(--bg-secondary);
+    }
+
+    .tree-node.current {
+      background-color: rgba(24, 144, 255, 0.1);
+      border-color: var(--primary-color);
+    }
+
+    .tree-node.user {
+      border-left: 3px solid var(--primary-color);
+    }
+
+    .tree-node.assistant {
+      border-left: 3px solid #722ED1;
+    }
+
+    .node-icon {
+      font-size: 16px;
+    }
+
+    .node-content {
+      flex: 1;
+      font-size: 13px;
+      color: var(--text-color);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .branch-count {
+      font-size: 11px;
+      color: var(--warning-color);
+      background-color: rgba(250, 140, 22, 0.1);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    /* 模态框 */
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+    }
+
+    .modal-content {
+      background-color: var(--bg-color);
+      border-radius: 12px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+      max-width: 500px;
+      width: 90%;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-large {
+      max-width: 600px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .modal-header h2 {
+      font-size: 18px;
+      color: var(--text-color);
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      color: var(--text-secondary);
+      padding: 4px 8px;
+      border-radius: 4px;
+    }
+
+    .modal-close:hover {
+      background-color: var(--bg-secondary);
+    }
+
+    .modal-body {
+      padding: 20px;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      padding: 20px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    /* 表单元素 */
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 500;
+      color: var(--text-color);
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      font-size: 14px;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      transition: border-color 0.2s;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2);
+    }
+
+    .form-input::placeholder {
+      color: var(--text-secondary);
+    }
+
+    .form-select {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      font-size: 14px;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      cursor: pointer;
+    }
+
+    .form-select:focus {
+      outline: none;
+      border-color: var(--primary-color);
+    }
+
+    .form-hint {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .form-hint a {
+      color: var(--primary-color);
+      text-decoration: none;
+    }
+
+    .form-hint a:hover {
+      text-decoration: underline;
+    }
+
+    /* 安全警告 */
+    .security-warning {
+      padding: 15px;
+      background-color: rgba(250, 140, 22, 0.1);
+      border-radius: 8px;
+      border-left: 4px solid var(--warning-color);
+    }
+
+    .security-warning h4 {
+      color: var(--warning-color);
+      margin-bottom: 10px;
+    }
+
+    .security-warning ul {
+      margin: 0;
+      padding-left: 20px;
+    }
+
+    .security-warning li {
+      margin-bottom: 5px;
+      color: var(--text-color);
+      font-size: 13px;
+    }
+
+    /* 安全信息 */
+    .security-info {
+      padding: 15px;
+    }
+
+    .security-info h4 {
+      color: var(--text-color);
+      margin-bottom: 10px;
+      margin-top: 15px;
+    }
+
+    .security-info h4:first-child {
+      margin-top: 0;
+    }
+
+    .security-info ul {
+      margin: 0;
+      padding-left: 20px;
+    }
+
+    .security-info li {
+      margin-bottom: 5px;
+      color: var(--text-color);
+      font-size: 13px;
+    }
+
+    /* 设置界面 */
+    .settings-section {
+      margin-bottom: 25px;
+    }
+
+    .settings-section h3 {
+      font-size: 16px;
+      color: var(--text-color);
+      margin-bottom: 15px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .settings-item {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 12px;
+    }
+
+    .settings-item label {
+      min-width: 100px;
+      font-weight: 500;
+      color: var(--text-color);
+    }
+
+    .settings-item span {
+      flex: 1;
+      color: var(--text-secondary);
+    }
+
+    /* 消息提示 */
+    .message-toast {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      padding: 12px 20px;
+      border-radius: 8px;
+      color: white;
+      font-size: 14px;
+      z-index: 9999;
+      animation: slideIn 0.3s ease;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .message-toast.success {
+      background-color: var(--success-color);
+    }
+
+    .message-toast.error {
+      background-color: var(--error-color);
+    }
+
+    .message-toast.warning {
+      background-color: var(--warning-color);
+    }
+
+    .message-toast.info {
+      background-color: var(--primary-color);
+    }
+
+    @keyframes slideIn {
+      from {
+        transform: translateX(100%);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+
+    /* 余额显示 */
+    .balance-display {
+      padding: 8px 12px;
+      background-color: var(--bg-secondary);
+      border-radius: 6px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    /* 响应式设计 */
+    @media (max-width: 768px) {
+      .sidebar {
+        display: none;
+      }
+      
+      .branch-map {
+        width: 100%;
+        right: -100%;
+      }
+      
+      .message {
+        max-width: 90%;
+      }
+      
+      .temperature-control {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      
+      .temperature-description {
+        min-width: auto;
+      }
+      
+      .modal-content {
+        width: 95%;
+        margin: 10px;
+      }
+      
+      .settings-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+      }
+      
+      .settings-item label {
+        min-width: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 顶部导航 -->
+  <header class="header">
+    <div class="header-left">
+      <div class="logo">🤖 DeepSeek Chat</div>
+      <select id="model-select" class="model-select">
+        <option value="deepseek-v4-pro">DeepSeek V4 Pro</option>
+        <option value="deepseek-v4-flash">DeepSeek V4 Flash</option>
+      </select>
+    </div>
+    <div class="header-right">
+      <button id="settings-btn" class="btn-icon" title="设置">⚙️</button>
+      <button id="theme-toggle" class="btn-icon" title="切换主题">🌙</button>
+      <button id="branch-map-btn" class="btn-icon" title="分支地图">🗺️</button>
+      <div class="balance-display" id="balance-display">
+        余额: 请先解锁
+      </div>
+    </div>
+  </header>
+
+  <!-- 主容器 -->
+  <div class="main-container">
+    <!-- 侧边栏 -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <button id="new-session-btn" class="btn btn-primary" style="width: 100%;">
+          ➕ 新建对话
+        </button>
+      </div>
+      
+      <!-- Session列表 -->
+      <div id="session-list" class="session-list">
+        <!-- 动态生成 -->
+      </div>
+    </aside>
+
+    <!-- 对话区域 -->
+    <main class="chat-area">
+      <!-- Session标题 -->
+      <div style="padding: 10px 20px; border-bottom: 1px solid var(--border-color); background-color: var(--bg-secondary);">
+        <h2 id="session-title" style="font-size: 16px; color: var(--text-color);">新对话</h2>
+      </div>
+      
+      <!-- 对话内容 -->
+      <div id="conversation-container" class="conversation-container">
+        <!-- 动态生成 -->
+      </div>
+      
+      <!-- 流式输出区域 -->
+      <div id="stream-output" class="stream-output" style="display: none;">
+        <!-- 动态生成 -->
+      </div>
+      
+      <!-- 输入区域 -->
+      <div class="input-area">
+        <!-- 温度控制 -->
+        <div class="temperature-control">
+          <span class="temperature-display" id="temperature-display">🌡️ 0.7</span>
+          <input 
+            type="range" 
+            id="temperature-slider" 
+            class="temperature-slider" 
+            min="0" 
+            max="2" 
+            step="0.1" 
+            value="0.7"
+          >
+          <span class="temperature-description" id="temperature-description">平衡模式 - 适合日常对话</span>
+        </div>
+        
+        <!-- 输入框 -->
+        <div class="input-container">
+          <textarea 
+            id="message-input" 
+            class="message-input" 
+            placeholder="输入消息... (Shift+Enter换行，Enter发送)"
+            rows="1"
+          ></textarea>
+          <button id="send-btn" class="send-btn">发送</button>
+          <button id="stop-btn" class="stop-btn" style="display: none;">停止</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- 分支地图 -->
+  <div id="branch-map" class="branch-map">
+    <div class="branch-map-header">
+      <div class="branch-map-title">🗺️ 分支地图</div>
+      <button class="branch-map-close" onclick="document.getElementById('branch-map').classList.remove('visible')">×</button>
+    </div>
+    <div id="branch-map-content" class="branch-map-content">
+      <!-- 动态生成 -->
+    </div>
+  </div>
+
+  <!-- 设置向导（首次使用） -->
+  <div id="setup-modal" class="modal" style="display: none;">
+    <div class="modal-content modal-large">
+      <div class="modal-header">
+        <h2>🔐 初始设置</h2>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="setup-api-key">DeepSeek API Key:</label>
+          <input 
+            type="password" 
+            id="setup-api-key" 
+            class="form-input" 
+            placeholder="输入您的API Key..."
+          >
+          <div class="form-hint">可在 <a href="https://platform.deepseek.com/api_keys" target="_blank">DeepSeek平台</a> 获取</div>
+        </div>
+        
+        <div class="form-group">
+          <label for="setup-password">设置主密码:</label>
+          <input 
+            type="password" 
+            id="setup-password" 
+            class="form-input" 
+            placeholder="至少8位，用于加密API Key"
+          >
+          <div class="form-hint">密码用于加密您的API Key，请牢记</div>
+        </div>
+        
+        <div class="form-group">
+          <label for="setup-password-confirm">确认密码:</label>
+          <input 
+            type="password" 
+            id="setup-password-confirm" 
+            class="form-input" 
+            placeholder="再次输入密码"
+          >
+        </div>
+
+        <div class="security-warning">
+          <h4>⚠️ 安全警告</h4>
+          <ul>
+            <li>主密码用于加密您的API Key</li>
+            <li>忘记后需要配置新的API KEY</li>
+            <li>API Key存储在本地浏览器中</li>
+            <li>请勿将配置了API KEY的本程序发送给他人，以免API KEY被滥用</li>
+          </ul>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" onclick="app.handleSetup()">完成设置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 密码输入框 -->
+  <div id="password-modal" class="modal" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>🔐 输入密码</h2>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="password-input">主密码:</label>
+          <input 
+            type="password" 
+            id="password-input" 
+            class="form-input" 
+            placeholder="输入密码以解锁"
+            onkeydown="if(event.key==='Enter')app.handlePassword()"
+          >
+          <div class="form-hint">输入密码以解锁API Key</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" onclick="app.handlePassword()">解锁</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 安全警告（首次设置后显示） -->
+  <div id="security-warning-modal" class="modal" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>⚠️ 安全提示</h2>
+      </div>
+      <div class="modal-body">
+        <div class="security-info">
+          <h4>您的API Key已加密存储在浏览器本地存储中</h4>
+          
+          <h4>风险说明:</h4>
+          <ul>
+            <li>本地存储的API Key可能被恶意脚本窃取</li>
+            <li>如果他人能访问您的电脑，可能查看</li>
+            <li>建议定期更换API Key</li>
+            <li>不要将配置了API KEY的本程序发送给他人</li>
+          </ul>
+
+          <h4>安全建议:</h4>
+          <ul>
+            <li>设置强密码（至少8位）</li>
+            <li>不要在公共电脑上使用</li>
+            <li>定期检查API使用情况</li>
+          </ul>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="app.hideSecurityWarning()">不再提示</button>
+        <button class="btn btn-primary" onclick="app.hideSecurityWarning()">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 设置界面 -->
+  <div id="settings-modal" class="modal" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>⚙️ 设置</h2>
+        <button class="modal-close" onclick="app.hideSettingsModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="settings-section">
+          <h3>安全设置</h3>
+          
+          <div class="settings-item">
+            <label>API Key状态:</label>
+            <span id="api-key-display">已设置</span>
+            <button class="btn btn-secondary btn-sm" onclick="app.changeApiKey()">修改</button>
+          </div>
+          
+          <div class="settings-item">
+            <label>修改密码:</label>
+            <button class="btn btn-secondary btn-sm" onclick="app.changePassword()">修改密码</button>
+          </div>
+          
+          <div class="settings-item">
+            <label>会话超时:</label>
+            <select id="timeout-select" class="form-select">
+              <option value="15">15分钟</option>
+              <option value="30">30分钟</option>
+              <option value="60" selected>1小时</option>
+              <option value="120">2小时</option>
+              <option value="240">4小时</option>
+              <option value="0">永不超时</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <h3>关于</h3>
+          <p>DeepSeek对话工具 v1.0</p>
+          <p>基于DeepSeek API构建的本地对话工具</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" onclick="app.saveSettings()">保存设置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 消息提示 -->
+  <div id="message-container"></div>
+
+  <script>
+    // ============ 配置文件 ============
+    // DeepSeek对话工具配置文件
+    const CONFIG = {
+      // API配置
+      api: {
+        baseUrl: 'https://api.deepseek.com',
+        apiKey: '', // 加密存储在localStorage
+        model: 'deepseek-v4-pro', // 默认模型
+        temperature: 0.7, // 默认温度
+        maxTokens: 4096, // 最大token数
+        stream: true, // 流式输出
+        thinking: true // 思考模式
+      },
+
+      // 存储配置
+      storage: {
+        basePath: './conversations/', // 对话存储路径
+        format: 'json', // 存储格式
+        autoSave: true, // 自动保存
+        autoSaveInterval: 30000 // 自动保存间隔（毫秒）
+      },
+
+      // 安全配置
+      security: {
+        // 密码配置
+        password: {
+          minLength: 8, // 最小长度
+          requireLetter: true, // 需要字母
+          requireNumber: false // 需要数字（可选）
+        },
+        // 超时配置
+        timeout: {
+          default: 60, // 默认超时时间（分钟）
+          options: [
+            { value: 15, label: '15分钟' },
+            { value: 30, label: '30分钟' },
+            { value: 60, label: '1小时' },
+            { value: 120, label: '2小时' },
+            { value: 240, label: '4小时' },
+            { value: 0, label: '永不超时' }
+          ]
+        },
+        // 加密配置
+        encryption: {
+          algorithm: 'AES-GCM',
+          keyLength: 256,
+          iterations: 100000
+        }
+      },
+
+      // 界面配置
+      ui: {
+        theme: 'light', // 默认主题：light/dark
+        language: 'zh-CN', // 默认语言
+        fontSize: 14, // 字体大小
+        codeTheme: 'github', // 代码高亮主题
+        showTemperature: true, // 显示温度标签
+        showTimestamp: true, // 显示时间戳
+        showBranchMap: true, // 显示分支地图按钮
+        securityWarningShown: false // 是否已显示安全警告
+      },
+
+      // 温度设置
+      temperature: {
+        min: 0,
+        max: 2,
+        step: 0.1,
+        default: 0.7,
+        presets: [
+          { value: 0.3, label: '精确模式', description: '适合代码、事实查询' },
+          { value: 0.7, label: '平衡模式', description: '适合日常对话' },
+          { value: 1.0, label: '创意模式', description: '适合写作、头脑风暴' },
+          { value: 1.5, label: '随机模式', description: '输出可能不稳定' }
+        ]
+      },
+
+      // 模型配置
+      models: [
+        { id: 'deepseek-v4-pro', name: 'DeepSeek V4 Pro', description: '高性能模型' },
+        { id: 'deepseek-v4-flash', name: 'DeepSeek V4 Flash', description: '快速模型' }
+      ],
+
+      // 分支地图配置
+      branchMap: {
+        maxDepth: 10, // 最大深度
+        nodeSize: { width: 200, height: 60 }, // 节点大小
+        colors: {
+          current: '#1890FF', // 当前分支颜色
+          other: '#8C8C8C', // 其他分支颜色
+          branch: '#FA8C16', // 分支点颜色
+          user: '#1890FF', // 用户消息颜色
+          assistant: '#722ED1' // AI回复颜色
+        }
+      },
+
+      // 安全警告文案
+      securityWarnings: {
+        setup: [
+          '主密码用于加密您的API Key',
+          '忘记后需要配置新的API KEY',
+          'API Key存储在本地浏览器中',
+          '请勿将配置了API KEY的本程序发送给他人，以免API KEY被滥用'
+        ],
+        general: [
+          '本地存储的API Key可能被恶意脚本窃取',
+          '如果他人能访问您的电脑，可能查看',
+          '建议定期更换API Key',
+          '不要将配置了API KEY的本程序发送给他人'
+        ],
+        tips: [
+          '设置强密码（至少8位）',
+          '不要在公共电脑上使用',
+          '定期检查API使用情况'
+        ]
+      }
+    };
+
+    // ============ 加密模块 ============
+    // 加密模块 - 使用AES-256-GCM
+    class CryptoManager {
+      constructor() {
+        this.algorithm = 'AES-GCM';
+        this.keyLength = 256;
+        this.iterations = 100000;
+      }
+
+      // 从密码派生密钥
+      async deriveKey(password, salt) {
+        const encoder = new TextEncoder();
+        const keyMaterial = await crypto.subtle.importKey(
+          'raw',
+          encoder.encode(password),
+          'PBKDF2',
+          false,
+          ['deriveBits', 'deriveKey']
+        );
+
+        return crypto.subtle.deriveKey(
+          {
+            name: 'PBKDF2',
+            salt: salt,
+            iterations: this.iterations,
+            hash: 'SHA-256'
+          },
+          keyMaterial,
+          { name: this.algorithm, length: this.keyLength },
+          false,
+          ['encrypt', 'decrypt']
+        );
+      }
+
+      // 加密数据
+      async encrypt(data, password) {
+        const salt = crypto.getRandomValues(new Uint8Array(16));
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const key = await this.deriveKey(password, salt);
+        const encoder = new TextEncoder();
+
+        const encrypted = await crypto.subtle.encrypt(
+          { name: this.algorithm, iv: iv },
+          key,
+          encoder.encode(data)
+        );
+
+        // 组合：salt + iv + encrypted
+        const result = new Uint8Array(salt.length + iv.length + encrypted.byteLength);
+        result.set(salt, 0);
+        result.set(iv, salt.length);
+        result.set(new Uint8Array(encrypted), salt.length + iv.length);
+
+        return btoa(String.fromCharCode(...result));
+      }
+
+      // 解密数据
+      async decrypt(encryptedData, password) {
+        const data = Uint8Array.from(atob(encryptedData), c => c.charCodeAt(0));
+        const salt = data.slice(0, 16);
+        const iv = data.slice(16, 28);
+        const encrypted = data.slice(28);
+
+        const key = await this.deriveKey(password, salt);
+
+        const decrypted = await crypto.subtle.decrypt(
+          { name: this.algorithm, iv: iv },
+          key,
+          encrypted
+        );
+
+        return new TextDecoder().decode(decrypted);
+      }
+
+      // 计算密码哈希（用于验证）
+      async hashPassword(password) {
+        const encoder = new TextEncoder();
+        const data = encoder.encode(password);
+        const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+        const hashArray = Array.from(new Uint8Array(hashBuffer));
+        return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+
+      // 验证密码强度
+      validatePasswordStrength(password) {
+        const requirements = {
+          minLength: password.length >= 8,
+          hasLetter: /[a-zA-Z]/.test(password),
+          hasNumber: /[0-9]/.test(password)
+        };
+
+        const isValid = requirements.minLength;
+        const strength = this.calculateStrength(requirements);
+
+        return {
+          isValid,
+          strength,
+          requirements,
+          message: isValid ? '密码强度合格' : '密码至少需要8位'
+        };
+      }
+
+      // 计算密码强度
+      calculateStrength(requirements) {
+        let score = 0;
+        if (requirements.minLength) score++;
+        if (requirements.hasLetter) score++;
+        if (requirements.hasNumber) score++;
+        
+        if (score <= 1) return 'weak';
+        if (score === 2) return 'medium';
+        return 'strong';
+      }
+    }
+
+    // 创建全局实例
+    const cryptoManager = new CryptoManager();
+
+    // ============ 会话管理 ============
+    // 会话管理模块
+    class SessionManager {
+      constructor() {
+        this.sessionKey = 'deepseek_chat_session';
+        this.configKey = 'deepseek_chat_config';
+        this.timeout = 60 * 60 * 1000; // 默认1小时
+        this.checkInterval = 60000; // 每分钟检查一次
+        this.password = null;
+        this.lastActivity = Date.now();
+        this.timer = null;
+        this.onTimeout = null; // 超时回调
+        this.onPasswordRequired = null; // 需要密码回调
+      }
+
+      // 初始化
+      init() {
+        // 加载配置
+        this.loadConfig();
+        
+        // 恢复会话
+        this.restoreSession();
+        
+        // 设置活动监听
+        this.setupActivityListeners();
+        
+        // 启动超时检查
+        this.startTimeoutCheck();
+        
+        console.log('会话管理器初始化完成');
+      }
+
+      // 加载配置
+      loadConfig() {
+        const configData = localStorage.getItem(this.configKey);
+        if (configData) {
+          const config = JSON.parse(configData);
+          if (config.timeout) {
+            this.timeout = config.timeout;
+          }
+        }
+      }
+
+      // 保存配置
+      saveConfig() {
+        const configData = localStorage.getItem(this.configKey);
+        const config = configData ? JSON.parse(configData) : {};
+        config.timeout = this.timeout;
+        localStorage.setItem(this.configKey, JSON.stringify(config));
+      }
+
+      // 设置超时时间
+      setTimeout(minutes) {
+        this.timeout = minutes * 60 * 1000;
+        this.saveConfig();
+      }
+
+      // 获取超时时间（分钟）
+      getTimeoutMinutes() {
+        return Math.round(this.timeout / 60 / 1000);
+      }
+
+      // 恢复会话（从sessionStorage）
+      restoreSession() {
+        const sessionData = sessionStorage.getItem(this.sessionKey);
+        if (sessionData) {
+          const session = JSON.parse(sessionData);
+          this.password = session.password;
+          this.lastActivity = session.lastActivity || Date.now();
+          
+          // 检查是否已超时
+          if (this.isExpired()) {
+            this.clearPassword();
+          }
+        }
+      }
+
+      // 保存会话（到sessionStorage）
+      saveSession() {
+        const session = {
+          password: this.password,
+          lastActivity: this.lastActivity
+        };
+        sessionStorage.setItem(this.sessionKey, JSON.stringify(session));
+      }
+
+      // 设置密码
+      setPassword(password) {
+        this.password = password;
+        this.lastActivity = Date.now();
+        this.saveSession();
+      }
+
+      // 获取密码
+      getPassword() {
+        this.updateActivity();
+        return this.password;
+      }
+
+      // 清除密码
+      clearPassword() {
+        this.password = null;
+        sessionStorage.removeItem(this.sessionKey);
+      }
+
+      // 检查是否有密码
+      hasPassword() {
+        return this.password !== null;
+      }
+
+      // 检查是否已超时
+      isExpired() {
+        if (!this.password) return true;
+        return Date.now() - this.lastActivity > this.timeout;
+      }
+
+      // 更新活动时间
+      updateActivity() {
+        this.lastActivity = Date.now();
+        this.saveSession();
+      }
+
+      // 设置活动监听
+      setupActivityListeners() {
+        const events = ['mousedown', 'mousemove', 'keypress', 'scroll', 'touchstart', 'click'];
+        events.forEach(event => {
+          document.addEventListener(event, () => this.updateActivity(), true);
+        });
+      }
+
+      // 启动超时检查
+      startTimeoutCheck() {
+        if (this.timer) {
+          clearInterval(this.timer);
+        }
+        
+        this.timer = setInterval(() => {
+          if (this.password && this.isExpired()) {
+            this.clearPassword();
+            if (this.onTimeout) {
+              this.onTimeout();
+            }
+          }
+        }, this.checkInterval);
+      }
+
+      // 停止超时检查
+      stopTimeoutCheck() {
+        if (this.timer) {
+          clearInterval(this.timer);
+          this.timer = null;
+        }
+      }
+
+      // 检查密码是否需要输入
+      checkPasswordRequired() {
+        if (!this.hasPassword() || this.isExpired()) {
+          if (this.onPasswordRequired) {
+            this.onPasswordRequired();
+          }
+          return true;
+        }
+        return false;
+      }
+
+      // 清理
+      cleanup() {
+        this.stopTimeoutCheck();
+        this.clearPassword();
+      }
+    }
+
+    // 创建全局实例
+    const sessionManager = new SessionManager();
+
+    // ============ API封装 ============
+    // DeepSeek API封装
+    class DeepSeekAPI {
+      constructor(config) {
+        this.baseUrl = config.api.baseUrl;
+        this.apiKey = config.api.apiKey;
+        this.model = config.api.model;
+        this.temperature = config.api.temperature;
+        this.maxTokens = config.api.maxTokens;
+        this.stream = config.api.stream;
+        this.thinking = config.api.thinking;
+      }
+
+      // 更新配置
+      updateConfig(config) {
+        if (config.apiKey) this.apiKey = config.apiKey;
+        if (config.model) this.model = config.model;
+        if (config.temperature !== undefined) this.temperature = config.temperature;
+        if (config.maxTokens) this.maxTokens = config.maxTokens;
+        if (config.stream !== undefined) this.stream = config.stream;
+        if (config.thinking !== undefined) this.thinking = config.thinking;
+      }
+
+      // 发送消息（非流式）
+      async sendMessage(messages, options = {}) {
+        const {
+          model = this.model,
+          temperature = this.temperature,
+          maxTokens = this.maxTokens,
+          stream = false,
+          thinking = this.thinking
+        } = options;
+
+        const requestBody = {
+          model,
+          messages,
+          temperature,
+          max_tokens: maxTokens,
+          stream
+        };
+
+        // 添加思考模式
+        if (thinking) {
+          requestBody.thinking = { type: 'enabled' };
+        }
+
+        try {
+          const response = await fetch(`${this.baseUrl}/chat/completions`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${this.apiKey}`
+            },
+            body: JSON.stringify(requestBody)
+          });
+
+          if (!response.ok) {
+            const error = await response.json();
+            throw new Error(error.error?.message || `API请求失败: ${response.status}`);
+          }
+
+          const data = await response.json();
+          return this.formatResponse(data);
+        } catch (error) {
+          console.error('API调用失败:', error);
+          throw error;
+        }
+      }
+
+      // 发送消息（流式）
+      async sendMessageStream(messages, options = {}, onChunk) {
+        const {
+          model = this.model,
+          temperature = this.temperature,
+          maxTokens = this.maxTokens,
+          thinking = this.thinking
+        } = options;
+
+        const requestBody = {
+          model,
+          messages,
+          temperature,
+          max_tokens: maxTokens,
+          stream: true
+        };
+
+        // 添加思考模式
+        if (thinking) {
+          requestBody.thinking = { type: 'enabled' };
+        }
+
+        try {
+          const response = await fetch(`${this.baseUrl}/chat/completions`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${this.apiKey}`
+            },
+            body: JSON.stringify(requestBody)
+          });
+
+          if (!response.ok) {
+            const error = await response.json();
+            throw new Error(error.error?.message || `API请求失败: ${response.status}`);
+          }
+
+          const reader = response.body.getReader();
+          const decoder = new TextDecoder();
+          let buffer = '';
+          let reasoningContent = '';
+          let content = '';
+
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+
+            buffer += decoder.decode(value, { stream: true });
+            const lines = buffer.split('\n');
+            buffer = lines.pop() || '';
+
+            for (const line of lines) {
+              if (line.startsWith('data: ')) {
+                const data = line.slice(6);
+                if (data === '[DONE]') {
+                  return { reasoningContent, content };
+                }
+
+                try {
+                  const chunk = JSON.parse(data);
+                  const delta = chunk.choices?.[0]?.delta;
+
+                  if (delta) {
+                    if (delta.reasoning_content) {
+                      reasoningContent += delta.reasoning_content;
+                      onChunk?.({ type: 'reasoning', content: delta.reasoning_content });
+                    }
+                    if (delta.content) {
+                      content += delta.content;
+                      onChunk?.({ type: 'content', content: delta.content });
+                    }
+                  }
+                } catch (e) {
+                  // 忽略解析错误
+                }
+              }
+            }
+          }
+
+          return { reasoningContent, content };
+        } catch (error) {
+          console.error('API流式调用失败:', error);
+          throw error;
+        }
+      }
+
+      // 格式化响应
+      formatResponse(data) {
+        const choice = data.choices?.[0];
+        if (!choice) {
+          throw new Error('无效的API响应');
+        }
+
+        return {
+          id: data.id,
+          content: choice.message?.content || '',
+          reasoningContent: choice.message?.reasoning_content || '',
+          finishReason: choice.finish_reason,
+          usage: data.usage
+        };
+      }
+
+      // 查询余额
+      async getBalance() {
+        try {
+          const response = await fetch(`${this.baseUrl}/user/balance`, {
+            method: 'GET',
+            headers: {
+              'Authorization': `Bearer ${this.apiKey}`
+            }
+          });
+
+          if (!response.ok) {
+            throw new Error(`查询余额失败: ${response.status}`);
+          }
+
+          const data = await response.json();
+          return {
+            balance: data.balance,
+            currency: data.currency || 'CNY'
+          };
+        } catch (error) {
+          console.error('查询余额失败:', error);
+          throw error;
+        }
+      }
+
+      // 验证API Key
+      async validateApiKey() {
+        try {
+          await this.getBalance();
+          return true;
+        } catch (error) {
+          return false;
+        }
+      }
+    }
+
+    // ============ 存储管理 ============
+    // 存储管理类（集成加密）
+    class StorageManager {
+      constructor(config) {
+        this.config = config;
+        this.configKey = 'deepseek_chat_config';
+        this.sessionListKey = 'deepseek_chat_sessions';
+        this.autoSave = config.storage.autoSave;
+        this.autoSaveInterval = config.storage.autoSaveInterval;
+        this.currentSession = null;
+        this.autoSaveTimer = null;
+      }
+
+      // 初始化存储
+      init() {
+        console.log('存储管理器初始化完成');
+        
+        // 启动自动保存
+        if (this.autoSave) {
+          this.startAutoSave();
+        }
+      }
+
+      // ============ API Key 加密存储 ============
+
+      // 保存加密的API Key
+      async saveApiKey(apiKey, password) {
+        try {
+          // 加密API Key
+          const encryptedApiKey = await cryptoManager.encrypt(apiKey, password);
+          
+          // 计算密码哈希
+          const passwordHash = await cryptoManager.hashPassword(password);
+          
+          // 获取现有配置
+          const config = this.getConfig();
+          
+          // 更新配置
+          config.encryptedApiKey = encryptedApiKey;
+          config.passwordHash = passwordHash;
+          config.createdAt = config.createdAt || new Date().toISOString();
+          config.lastUsed = new Date().toISOString();
+          
+          // 保存到localStorage
+          localStorage.setItem(this.configKey, JSON.stringify(config));
+          
+          return true;
+        } catch (error) {
+          console.error('保存API Key失败:', error);
+          throw error;
+        }
+      }
+
+      // 获取API Key（需要密码）
+      async getApiKey(password) {
+        try {
+          const config = this.getConfig();
+          
+          if (!config.encryptedApiKey) {
+            throw new Error('未设置API Key');
+          }
+          
+          // 验证密码
+          const passwordHash = await cryptoManager.hashPassword(password);
+          if (passwordHash !== config.passwordHash) {
+            throw new Error('密码错误');
+          }
+          
+          // 解密API Key
+          const apiKey = await cryptoManager.decrypt(config.encryptedApiKey, password);
+          
+          // 更新最后使用时间
+          config.lastUsed = new Date().toISOString();
+          localStorage.setItem(this.configKey, JSON.stringify(config));
+          
+          return apiKey;
+        } catch (error) {
+          console.error('获取API Key失败:', error);
+          throw error;
+        }
+      }
+
+      // 检查是否已设置API Key
+      hasApiKey() {
+        const config = this.getConfig();
+        return !!config.encryptedApiKey;
+      }
+
+      // 验证密码
+      async verifyPassword(password) {
+        try {
+          const config = this.getConfig();
+          if (!config.passwordHash) {
+            return false;
+          }
+          const passwordHash = await cryptoManager.hashPassword(password);
+          return passwordHash === config.passwordHash;
+        } catch (error) {
+          return false;
+        }
+      }
+
+      // 获取配置
+      getConfig() {
+        const configData = localStorage.getItem(this.configKey);
+        return configData ? JSON.parse(configData) : {};
+      }
+
+      // 保存配置
+      saveConfig(config) {
+        localStorage.setItem(this.configKey, JSON.stringify(config));
+      }
+
+      // 删除API Key
+      removeApiKey() {
+        const config = this.getConfig();
+        delete config.encryptedApiKey;
+        delete config.passwordHash;
+        localStorage.setItem(this.configKey, JSON.stringify(config));
+      }
+
+      // ============ 对话存储 ============
+
+      // 创建新Session
+      createSession(name = '新对话') {
+        const sessionId = this.generateId();
+        const session = {
+          sessionId,
+          sessionName: name,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+          currentBranchPath: [],
+          tree: null
+        };
+
+        this.saveSession(session);
+        this.currentSession = session;
+        return session;
+      }
+
+      // 加载Session
+      loadSession(sessionId) {
+        const sessionData = localStorage.getItem(`session_${sessionId}`);
+        if (sessionData) {
+          this.currentSession = JSON.parse(sessionData);
+          return this.currentSession;
+        }
+        return null;
+      }
+
+      // 保存Session
+      saveSession(session) {
+        session.updatedAt = new Date().toISOString();
+        localStorage.setItem(`session_${session.sessionId}`, JSON.stringify(session));
+        
+        // 更新Session列表
+        this.updateSessionList(session);
+      }
+
+      // 删除Session
+      deleteSession(sessionId) {
+        localStorage.removeItem(`session_${sessionId}`);
+        
+        // 从Session列表中移除
+        const sessionList = this.getSessionList();
+        const updatedList = sessionList.filter(s => s.sessionId !== sessionId);
+        localStorage.setItem(this.sessionListKey, JSON.stringify(updatedList));
+        
+        // 如果删除的是当前Session，清空当前Session
+        if (this.currentSession?.sessionId === sessionId) {
+          this.currentSession = null;
+        }
+      }
+
+      // 获取Session列表
+      getSessionList() {
+        const listData = localStorage.getItem(this.sessionListKey);
+        return listData ? JSON.parse(listData) : [];
+      }
+
+      // 更新Session列表
+      updateSessionList(session) {
+        const sessionList = this.getSessionList();
+        const index = sessionList.findIndex(s => s.sessionId === session.sessionId);
+        
+        const listItem = {
+          sessionId: session.sessionId,
+          sessionName: session.sessionName,
+          createdAt: session.createdAt,
+          updatedAt: session.updatedAt,
+          messageCount: this.countMessages(session.tree)
+        };
+
+        if (index >= 0) {
+          sessionList[index] = listItem;
+        } else {
+          sessionList.unshift(listItem);
+        }
+
+        localStorage.setItem(this.sessionListKey, JSON.stringify(sessionList));
+      }
+
+      // 统计消息数量
+      countMessages(node) {
+        if (!node) return 0;
+        let count = 1;
+        if (node.children) {
+          for (const child of node.children) {
+            count += this.countMessages(child);
+          }
+        }
+        return count;
+      }
+
+      // 添加消息到树
+      addMessage(parentId, message) {
+        if (!this.currentSession) {
+          throw new Error('没有活动的Session');
+        }
+
+        const newMessage = {
+          id: this.generateId(),
+          type: message.type,
+          content: message.content,
+          summary: this.generateSummary(message.content),
+          temperature: message.temperature,
+          timestamp: new Date().toISOString(),
+          children: []
+        };
+
+        if (!this.currentSession.tree) {
+          // 第一条消息
+          this.currentSession.tree = newMessage;
+          this.currentSession.currentBranchPath = [newMessage.id];
+        } else {
+          // 找到父节点并添加
+          const parentNode = this.findNode(this.currentSession.tree, parentId);
+          if (parentNode) {
+            parentNode.children.push(newMessage);
+            this.currentSession.currentBranchPath.push(newMessage.id);
+          } else {
+            throw new Error('找不到父节点');
+          }
+        }
+
+        this.saveSession(this.currentSession);
+        return newMessage;
+      }
+
+      // 查找节点
+      findNode(node, nodeId) {
+        if (node.id === nodeId) {
+          return node;
+        }
+        if (node.children) {
+          for (const child of node.children) {
+            const found = this.findNode(child, nodeId);
+            if (found) return found;
+          }
+        }
+        return null;
+      }
+
+      // 修改消息（创建分支）
+      modifyMessage(messageId, newContent) {
+        if (!this.currentSession) {
+          throw new Error('没有活动的Session');
+        }
+
+        const node = this.findNode(this.currentSession.tree, messageId);
+        if (!node) {
+          throw new Error('找不到要修改的消息');
+        }
+
+        // 创建新的分支
+        const newBranch = {
+          ...node,
+          id: this.generateId(),
+          content: newContent,
+          summary: this.generateSummary(newContent),
+          timestamp: new Date().toISOString(),
+          children: []
+        };
+
+        // 添加到父节点的children
+        const parentNode = this.findParentNode(this.currentSession.tree, messageId);
+        if (parentNode) {
+          parentNode.children.push(newBranch);
+        }
+
+        this.saveSession(this.currentSession);
+        return newBranch;
+      }
+
+      // 查找父节点
+      findParentNode(node, childId) {
+        if (node.children) {
+          for (const child of node.children) {
+            if (child.id === childId) {
+              return node;
+            }
+            const found = this.findParentNode(child, childId);
+            if (found) return found;
+          }
+        }
+        return null;
+      }
+
+      // 切换分支
+      switchBranch(branchPath) {
+        if (!this.currentSession) {
+          throw new Error('没有活动的Session');
+        }
+
+        this.currentSession.currentBranchPath = branchPath;
+        this.saveSession(this.currentSession);
+      }
+
+      // 获取当前分支的对话内容
+      getCurrentConversation() {
+        if (!this.currentSession || !this.currentSession.tree) {
+          return [];
+        }
+
+        const conversation = [];
+        this.buildConversation(this.currentSession.tree, this.currentSession.currentBranchPath, conversation);
+        return conversation;
+      }
+
+      // 构建对话内容
+      buildConversation(node, branchPath, conversation) {
+        conversation.push({
+          id: node.id,
+          type: node.type,
+          content: node.content,
+          temperature: node.temperature,
+          timestamp: node.timestamp
+        });
+
+        // 查找下一个节点
+        if (node.children && branchPath.length > 1) {
+          const nextId = branchPath[1];
+          const nextNode = node.children.find(child => child.id === nextId);
+          if (nextNode) {
+            this.buildConversation(nextNode, branchPath.slice(1), conversation);
+          }
+        }
+      }
+
+      // 生成摘要
+      generateSummary(content, maxLength = 30) {
+        if (!content) return '';
+        // 移除Markdown格式
+        const plainText = content
+          .replace(/```[\s\S]*?```/g, '[代码块]')
+          .replace(/`[^`]+`/g, '[代码]')
+          .replace(/\*\*([^*]+)\*\*/g, '$1')
+          .replace(/\*([^*]+)\*/g, '$1')
+          .replace(/#{1,6}\s+/g, '')
+          .replace(/\n/g, ' ')
+          .trim();
+
+        if (plainText.length <= maxLength) {
+          return plainText;
+        }
+        return plainText.substring(0, maxLength) + '...';
+      }
+
+      // 生成唯一ID
+      generateId() {
+        return 'msg_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+      }
+
+      // 启动自动保存
+      startAutoSave() {
+        if (this.autoSaveTimer) {
+          clearInterval(this.autoSaveTimer);
+        }
+        this.autoSaveTimer = setInterval(() => {
+          if (this.currentSession) {
+            this.saveSession(this.currentSession);
+          }
+        }, this.autoSaveInterval);
+      }
+
+      // 停止自动保存
+      stopAutoSave() {
+        if (this.autoSaveTimer) {
+          clearInterval(this.autoSaveTimer);
+          this.autoSaveTimer = null;
+        }
+      }
+
+      // 导出Session为Markdown
+      exportToMarkdown(sessionId) {
+        const session = sessionId ? this.loadSession(sessionId) : this.currentSession;
+        if (!session) {
+          throw new Error('没有找到Session');
+        }
+
+        const conversation = this.getCurrentConversation();
+        let markdown = `# ${session.sessionName}\n\n`;
+        markdown += `创建时间: ${session.createdAt}\n\n`;
+        markdown += `---\n\n`;
+
+        for (const message of conversation) {
+          const role = message.type === 'user' ? '👤 用户' : '🤖 AI';
+          const time = new Date(message.timestamp).toLocaleString();
+          const temp = message.temperature ? ` 🌡️ ${message.temperature}` : '';
+
+          markdown += `## ${role}${temp}\n\n`;
+          markdown += `*${time}*\n\n`;
+          markdown += `${message.content}\n\n`;
+          markdown += `---\n\n`;
+        }
+
+        return markdown;
+      }
+
+      // 清理存储
+      cleanup() {
+        this.stopAutoSave();
+        console.log('存储管理器已清理');
+      }
+    }
+
+    // ============ 主应用 ============
+    // DeepSeek对话工具主应用（集成安全功能）
+    class DeepSeekChat {
+      constructor() {
+        this.config = CONFIG;
+        this.api = null; // 延迟初始化，需要密码后才能创建
+        this.storage = new StorageManager(this.config);
+        this.currentSession = null;
+        this.isGenerating = false;
+        this.abortController = null;
+        this.isInitialized = false;
+      }
+
+      // 初始化应用
+      async init() {
+        // 初始化存储
+        this.storage.init();
+
+        // 初始化会话管理
+        sessionManager.init();
+        sessionManager.onTimeout = () => this.handleTimeout();
+        sessionManager.onPasswordRequired = () => this.showPasswordModal();
+
+        // 绑定事件
+        this.bindEvents();
+
+        // 初始化界面
+        this.initUI();
+
+        // 检查是否需要设置API Key
+        if (!this.storage.hasApiKey()) {
+          this.showSetupModal();
+        } else {
+          // 检查是否需要输入密码
+          if (sessionManager.checkPasswordRequired()) {
+            this.showPasswordModal();
+          } else {
+            await this.unlockApp();
+          }
+        }
+
+        console.log('DeepSeek对话工具初始化完成');
+      }
+
+      // 解锁应用
+      async unlockApp() {
+        try {
+          const password = sessionManager.getPassword();
+          if (!password) {
+            this.showPasswordModal();
+            return;
+          }
+
+          // 获取API Key
+          const apiKey = await this.storage.getApiKey(password);
+          
+          // 初始化API
+          this.api = new DeepSeekAPI(this.config);
+          this.api.updateConfig({ apiKey });
+
+          // 加载配置
+          this.loadConfig();
+
+          // 加载上次的Session或创建新Session
+          this.loadLastSession();
+
+          this.isInitialized = true;
+          
+          // 更新余额显示
+          this.updateBalance();
+          
+        } catch (error) {
+          console.error('解锁失败:', error);
+          this.showPasswordModal();
+        }
+      }
+
+      // 处理超时
+      handleTimeout() {
+        this.isInitialized = false;
+        this.api = null;
+        this.showTimeoutMessage();
+        this.showPasswordModal();
+      }
+
+      // 显示超时消息
+      showTimeoutMessage() {
+        this.showMessage('会话已超时，请重新输入密码', 'warning');
+      }
+
+      // 加载配置
+      loadConfig() {
+        const savedConfig = localStorage.getItem('app_preferences');
+        if (savedConfig) {
+          const preferences = JSON.parse(savedConfig);
+          // 只加载UI偏好，不加载安全配置
+          if (preferences.ui) {
+            this.config.ui = { ...this.config.ui, ...preferences.ui };
+          }
+          if (preferences.temperature !== undefined) {
+            this.config.api.temperature = preferences.temperature;
+          }
+        }
+      }
+
+      // 保存配置（只保存UI偏好）
+      saveConfig() {
+        const preferences = {
+          ui: {
+            theme: this.config.ui.theme,
+            securityWarningShown: this.config.ui.securityWarningShown
+          },
+          temperature: this.config.api.temperature
+        };
+        localStorage.setItem('app_preferences', JSON.stringify(preferences));
+      }
+
+      // 绑定事件
+      bindEvents() {
+        // 发送按钮
+        document.getElementById('send-btn')?.addEventListener('click', () => this.sendMessage());
+
+        // 输入框回车
+        document.getElementById('message-input')?.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            this.sendMessage();
+          }
+        });
+
+        // 停止按钮
+        document.getElementById('stop-btn')?.addEventListener('click', () => this.stopGeneration());
+
+        // 新建对话
+        document.getElementById('new-session-btn')?.addEventListener('click', () => this.newSession());
+
+        // 温度滑块
+        document.getElementById('temperature-slider')?.addEventListener('input', (e) => {
+          this.updateTemperature(parseFloat(e.target.value));
+        });
+
+        // 模型选择
+        document.getElementById('model-select')?.addEventListener('change', (e) => {
+          this.updateModel(e.target.value);
+        });
+
+        // 暗色模式切换
+        document.getElementById('theme-toggle')?.addEventListener('click', () => this.toggleTheme());
+
+        // 分支地图按钮
+        document.getElementById('branch-map-btn')?.addEventListener('click', () => this.toggleBranchMap());
+
+        // 设置按钮
+        document.getElementById('settings-btn')?.addEventListener('click', () => this.showSettingsModal());
+      }
+
+      // 初始化界面
+      initUI() {
+        // 设置主题
+        this.setTheme(this.config.ui.theme);
+
+        // 设置温度显示
+        this.updateTemperatureDisplay(this.config.api.temperature);
+
+        // 设置模型选择
+        const modelSelect = document.getElementById('model-select');
+        if (modelSelect) {
+          modelSelect.value = this.config.api.model;
+        }
+
+        // 渲染Session列表
+        this.renderSessionList();
+      }
+
+      // 加载上次的Session
+      loadLastSession() {
+        const sessionList = this.storage.getSessionList();
+        if (sessionList.length > 0) {
+          this.loadSession(sessionList[0].sessionId);
+        } else {
+          this.newSession();
+        }
+      }
+
+      // ============ 密码和设置界面 ============
+
+      // 显示设置向导（首次使用）
+      showSetupModal() {
+        const modal = document.getElementById('setup-modal');
+        if (modal) {
+          modal.style.display = 'flex';
+        }
+      }
+
+      // 隐藏设置向导
+      hideSetupModal() {
+        const modal = document.getElementById('setup-modal');
+        if (modal) {
+          modal.style.display = 'none';
+        }
+      }
+
+      // 显示密码输入框
+      showPasswordModal() {
+        const modal = document.getElementById('password-modal');
+        if (modal) {
+          modal.style.display = 'flex';
+          const input = document.getElementById('password-input');
+          if (input) {
+            input.value = '';
+            input.focus();
+          }
+        }
+      }
+
+      // 隐藏密码输入框
+      hidePasswordModal() {
+        const modal = document.getElementById('password-modal');
+        if (modal) {
+          modal.style.display = 'none';
+        }
+      }
+
+      // 处理设置提交
+      async handleSetup() {
+        const apiKeyInput = document.getElementById('setup-api-key');
+        const passwordInput = document.getElementById('setup-password');
+        const confirmInput = document.getElementById('setup-password-confirm');
+
+        const apiKey = apiKeyInput.value.trim();
+        const password = passwordInput.value;
+        const confirmPassword = confirmInput.value;
+
+        // 验证API Key
+        if (!apiKey) {
+          this.showMessage('请输入API Key', 'error');
+          return;
+        }
+
+        // 验证密码
+        const validation = cryptoManager.validatePasswordStrength(password);
+        if (!validation.isValid) {
+          this.showMessage(validation.message, 'error');
+          return;
+        }
+
+        // 验证确认密码
+        if (password !== confirmPassword) {
+          this.showMessage('两次输入的密码不一致', 'error');
+          return;
+        }
+
+        try {
+          // 保存加密的API Key
+          await this.storage.saveApiKey(apiKey, password);
+
+          // 设置会话密码
+          sessionManager.setPassword(password);
+
+          // 初始化API
+          this.api = new DeepSeekAPI(this.config);
+          this.api.updateConfig({ apiKey });
+
+          // 隐藏设置向导
+          this.hideSetupModal();
+
+          // 加载Session
+          this.loadLastSession();
+
+          this.isInitialized = true;
+
+          // 显示安全警告（首次）
+          if (!this.config.ui.securityWarningShown) {
+            this.showSecurityWarning();
+          }
+
+          // 更新余额
+          this.updateBalance();
+
+          this.showMessage('设置成功！', 'success');
+
+        } catch (error) {
+          console.error('设置失败:', error);
+          this.showMessage('设置失败: ' + error.message, 'error');
+        }
+      }
+
+      // 处理密码验证
+      async handlePassword() {
+        const passwordInput = document.getElementById('password-input');
+        const password = passwordInput.value;
+
+        if (!password) {
+          this.showMessage('请输入密码', 'error');
+          return;
+        }
+
+        try {
+          // 验证密码
+          const isValid = await this.storage.verifyPassword(password);
+          if (!isValid) {
+            this.showMessage('密码错误', 'error');
+            return;
+          }
+
+          // 设置会话密码
+          sessionManager.setPassword(password);
+
+          // 隐藏密码输入框
+          this.hidePasswordModal();
+
+          // 解锁应用
+          await this.unlockApp();
+
+          this.showMessage('解锁成功', 'success');
+
+        } catch (error) {
+          console.error('验证失败:', error);
+          this.showMessage('验证失败: ' + error.message, 'error');
+        }
+      }
+
+      // 显示安全警告
+      showSecurityWarning() {
+        const modal = document.getElementById('security-warning-modal');
+        if (modal) {
+          modal.style.display = 'flex';
+        }
+      }
+
+      // 隐藏安全警告
+      hideSecurityWarning() {
+        const modal = document.getElementById('security-warning-modal');
+        if (modal) {
+          modal.style.display = 'none';
+        }
+        this.config.ui.securityWarningShown = true;
+        this.saveConfig();
+      }
+
+      // 显示设置界面
+      showSettingsModal() {
+        const modal = document.getElementById('settings-modal');
+        if (modal) {
+          modal.style.display = 'flex';
+          this.renderSettings();
+        }
+      }
+
+      // 隐藏设置界面
+      hideSettingsModal() {
+        const modal = document.getElementById('settings-modal');
+        if (modal) {
+          modal.style.display = 'none';
+        }
+      }
+
+      // 渲染设置界面
+      renderSettings() {
+        const timeoutSelect = document.getElementById('timeout-select');
+        if (timeoutSelect) {
+          timeoutSelect.value = sessionManager.getTimeoutMinutes();
+        }
+
+        const apiKeyDisplay = document.getElementById('api-key-display');
+        if (apiKeyDisplay) {
+          apiKeyDisplay.textContent = this.storage.hasApiKey() ? '已设置' : '未设置';
+        }
+      }
+
+      // 保存设置
+      async saveSettings() {
+        const timeoutSelect = document.getElementById('timeout-select');
+        if (timeoutSelect) {
+          const timeout = parseInt(timeoutSelect.value);
+          sessionManager.setTimeout(timeout);
+        }
+
+        this.hideSettingsModal();
+        this.showMessage('设置已保存', 'success');
+      }
+
+      // 修改API Key
+      async changeApiKey() {
+        const newApiKey = prompt('请输入新的API Key:');
+        if (!newApiKey) return;
+
+        const password = sessionManager.getPassword();
+        if (!password) {
+          this.showMessage('请先解锁', 'error');
+          return;
+        }
+
+        try {
+          await this.storage.saveApiKey(newApiKey, password);
+          this.api.updateConfig({ apiKey: newApiKey });
+          this.showMessage('API Key已更新', 'success');
+          this.updateBalance();
+        } catch (error) {
+          this.showMessage('更新失败: ' + error.message, 'error');
+        }
+      }
+
+      // 修改密码
+      async changePassword() {
+        const oldPassword = prompt('请输入当前密码:');
+        if (!oldPassword) return;
+
+        const isValid = await this.storage.verifyPassword(oldPassword);
+        if (!isValid) {
+          this.showMessage('当前密码错误', 'error');
+          return;
+        }
+
+        const newPassword = prompt('请输入新密码（至少8位）:');
+        if (!newPassword) return;
+
+        const validation = cryptoManager.validatePasswordStrength(newPassword);
+        if (!validation.isValid) {
+          this.showMessage(validation.message, 'error');
+          return;
+        }
+
+        try {
+          // 获取当前API Key
+          const apiKey = await this.storage.getApiKey(oldPassword);
+          
+          // 用新密码重新加密
+          await this.storage.saveApiKey(apiKey, newPassword);
+          
+          // 更新会话密码
+          sessionManager.setPassword(newPassword);
+
+          this.showMessage('密码已更改', 'success');
+        } catch (error) {
+          this.showMessage('更改失败: ' + error.message, 'error');
+        }
+      }
+
+      // ============ 对话功能 ============
+
+      // 创建新Session
+      newSession() {
+        if (!this.isInitialized) return;
+        const session = this.storage.createSession('新对话');
+        this.currentSession = session;
+        this.renderSessionList();
+        this.renderConversation();
+        this.updateSessionTitle(session.sessionName);
+      }
+
+      // 加载Session
+      loadSession(sessionId) {
+        if (!this.isInitialized) return;
+        const session = this.storage.loadSession(sessionId);
+        if (session) {
+          this.currentSession = session;
+          this.renderSessionList();
+          this.renderConversation();
+          this.updateSessionTitle(session.sessionName);
+        }
+      }
+
+      // 删除Session
+      deleteSession(sessionId) {
+        if (confirm('确定要删除这个对话吗？')) {
+          this.storage.deleteSession(sessionId);
+          this.renderSessionList();
+
+          // 如果删除的是当前Session，加载其他Session或创建新Session
+          if (this.currentSession?.sessionId === sessionId) {
+            const sessionList = this.storage.getSessionList();
+            if (sessionList.length > 0) {
+              this.loadSession(sessionList[0].sessionId);
+            } else {
+              this.newSession();
+            }
+          }
+        }
+      }
+
+      // 发送消息
+      async sendMessage() {
+        if (!this.isInitialized) {
+          this.showMessage('请先解锁应用', 'warning');
+          return;
+        }
+
+        const input = document.getElementById('message-input');
+        const content = input.value.trim();
+        if (!content || this.isGenerating) return;
+
+        // 清空输入框
+        input.value = '';
+
+        // 添加用户消息
+        const userMessage = this.storage.addMessage(
+          this.currentSession.currentBranchPath[this.currentSession.currentBranchPath.length - 1],
+          {
+            type: 'user',
+            content: content,
+            temperature: this.config.api.temperature
+          }
+        );
+
+        // 渲染用户消息
+        this.appendMessage(userMessage);
+
+        // 显示生成状态
+        this.showGenerating();
+
+        try {
+          // 准备消息历史
+          const messages = this.prepareMessages();
+
+          // 调用API
+          const response = await this.api.sendMessageStream(
+            messages,
+            {
+              temperature: this.config.api.temperature,
+              model: this.config.api.model
+            },
+            (chunk) => this.handleStreamChunk(chunk)
+          );
+
+          // 添加AI回复
+          const assistantMessage = this.storage.addMessage(userMessage.id, {
+            type: 'assistant',
+            content: response.content,
+            reasoningContent: response.reasoningContent,
+            temperature: this.config.api.temperature
+          });
+
+          // 渲染AI回复
+          this.appendMessage(assistantMessage);
+
+        } catch (error) {
+          console.error('发送消息失败:', error);
+          this.showError('发送消息失败: ' + error.message);
+        } finally {
+          this.hideGenerating();
+        }
+      }
+
+      // 准备消息历史
+      prepareMessages() {
+        const conversation = this.storage.getCurrentConversation();
+        const messages = [];
+
+        // 添加system prompt
+        messages.push({
+          role: 'system',
+          content: 'You are a helpful assistant.'
+        });
+
+        // 添加对话历史
+        for (const msg of conversation) {
+          messages.push({
+            role: msg.type === 'user' ? 'user' : 'assistant',
+            content: msg.content
+          });
+        }
+
+        return messages;
+      }
+
+      // 处理流式输出
+      handleStreamChunk(chunk) {
+        const output = document.getElementById('stream-output');
+        if (!output) return;
+
+        // 显示流式输出区域
+        output.style.display = 'block';
+
+        if (chunk.type === 'reasoning') {
+          // 思考内容
+          let reasoningDiv = document.getElementById('reasoning-content');
+          if (!reasoningDiv) {
+            reasoningDiv = document.createElement('div');
+            reasoningDiv.id = 'reasoning-content';
+            reasoningDiv.className = 'reasoning-content';
+            reasoningDiv.innerHTML = '<div class="reasoning-header">💭 思考过程</div>';
+            output.appendChild(reasoningDiv);
+          }
+          reasoningDiv.textContent += chunk.content;
+          reasoningDiv.scrollTop = reasoningDiv.scrollHeight;
+        } else if (chunk.type === 'content') {
+          // 回复内容
+          let contentDiv = document.getElementById('response-content');
+          if (!contentDiv) {
+            contentDiv = document.createElement('div');
+            contentDiv.id = 'response-content';
+            contentDiv.className = 'response-content';
+            output.appendChild(contentDiv);
+          }
+          contentDiv.textContent += chunk.content;
+          contentDiv.scrollTop = contentDiv.scrollHeight;
+        }
+      }
+
+      // 停止生成
+      stopGeneration() {
+        if (this.abortController) {
+          this.abortController.abort();
+          this.abortController = null;
+        }
+        this.isGenerating = false;
+        this.hideGenerating();
+      }
+
+      // 显示生成状态
+      showGenerating() {
+        this.isGenerating = true;
+        const sendBtn = document.getElementById('send-btn');
+        const stopBtn = document.getElementById('stop-btn');
+        if (sendBtn) sendBtn.style.display = 'none';
+        if (stopBtn) stopBtn.style.display = 'block';
+
+        // 清空流式输出区域
+        const output = document.getElementById('stream-output');
+        if (output) {
+          output.innerHTML = '';
+          output.style.display = 'block';
+        }
+      }
+
+      // 隐藏生成状态
+      hideGenerating() {
+        this.isGenerating = false;
+        const sendBtn = document.getElementById('send-btn');
+        const stopBtn = document.getElementById('stop-btn');
+        if (sendBtn) sendBtn.style.display = 'block';
+        if (stopBtn) stopBtn.style.display = 'none';
+      }
+
+      // 追加消息到界面
+      appendMessage(message) {
+        const container = document.getElementById('conversation-container');
+        if (!container) return;
+
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `message ${message.type}`;
+        messageDiv.id = `message-${message.id}`;
+
+        const contentDiv = document.createElement('div');
+        contentDiv.className = 'message-content';
+        contentDiv.textContent = message.content;
+
+        const metaDiv = document.createElement('div');
+        metaDiv.className = 'message-meta';
+        metaDiv.innerHTML = `
+          <span class="temperature">🌡️ ${message.temperature}</span>
+          <span class="timestamp">${new Date(message.timestamp).toLocaleTimeString()}</span>
+        `;
+
+        // 添加操作按钮（AI回复）
+        if (message.type === 'assistant') {
+          const actionsDiv = document.createElement('div');
+          actionsDiv.className = 'message-actions';
+          actionsDiv.innerHTML = `
+            <button onclick="app.regenerateMessage('${message.id}')">🔄 重新生成</button>
+          `;
+          messageDiv.appendChild(actionsDiv);
+        }
+
+        // 添加修改按钮（用户消息）
+        if (message.type === 'user') {
+          const actionsDiv = document.createElement('div');
+          actionsDiv.className = 'message-actions';
+          actionsDiv.innerHTML = `
+            <button onclick="app.editMessage('${message.id}')">✏️ 修改</button>
+          `;
+          messageDiv.appendChild(actionsDiv);
+        }
+
+        messageDiv.appendChild(contentDiv);
+        messageDiv.appendChild(metaDiv);
+        container.appendChild(messageDiv);
+
+        // 滚动到底部
+        container.scrollTop = container.scrollHeight;
+      }
+
+      // 编辑消息
+      async editMessage(messageId) {
+        const node = this.storage.findNode(this.currentSession.tree, messageId);
+        if (!node) return;
+
+        const newContent = prompt('修改消息:', node.content);
+        if (!newContent || newContent === node.content) return;
+
+        // 创建分支
+        const newMessage = this.storage.modifyMessage(messageId, newContent);
+
+        // 重新渲染对话
+        this.renderConversation();
+      }
+
+      // 重新生成消息
+      async regenerateMessage(messageId) {
+        if (!this.isInitialized) return;
+
+        // 找到父节点
+        const parentNode = this.storage.findParentNode(this.currentSession.tree, messageId);
+        if (!parentNode) return;
+
+        // 显示生成状态
+        this.showGenerating();
+
+        try {
+          // 准备消息历史（到父节点为止）
+          const messages = this.prepareMessagesToNode(parentNode.id);
+
+          // 调用API
+          const response = await this.api.sendMessageStream(
+            messages,
+            {
+              temperature: this.config.api.temperature,
+              model: this.config.api.model
+            },
+            (chunk) => this.handleStreamChunk(chunk)
+          );
+
+          // 添加新的AI回复（创建分支）
+          const newMessage = this.storage.modifyMessage(messageId, response.content);
+
+          // 重新渲染对话
+          this.renderConversation();
+
+        } catch (error) {
+          console.error('重新生成失败:', error);
+          this.showError('重新生成失败: ' + error.message);
+        } finally {
+          this.hideGenerating();
+        }
+      }
+
+      // 准备到指定节点的消息历史
+      prepareMessagesToNode(nodeId) {
+        const messages = [{ role: 'system', content: 'You are a helpful assistant.' }];
+        
+        const buildMessages = (node, targetId) => {
+          messages.push({
+            role: node.type === 'user' ? 'user' : 'assistant',
+            content: node.content
+          });
+
+          if (node.id === targetId) return true;
+
+          if (node.children) {
+            for (const child of node.children) {
+              if (buildMessages(child, targetId)) return true;
+            }
+          }
+
+          messages.pop();
+          return false;
+        };
+
+        buildMessages(this.currentSession.tree, nodeId);
+        return messages;
+      }
+
+      // 渲染对话
+      renderConversation() {
+        const container = document.getElementById('conversation-container');
+        if (!container) return;
+
+        container.innerHTML = '';
+
+        const conversation = this.storage.getCurrentConversation();
+        for (const message of conversation) {
+          this.appendMessage(message);
+        }
+      }
+
+      // 渲染Session列表
+      renderSessionList() {
+        const container = document.getElementById('session-list');
+        if (!container) return;
+
+        const sessionList = this.storage.getSessionList();
+        container.innerHTML = '';
+
+        for (const session of sessionList) {
+          const item = document.createElement('div');
+          item.className = `session-item ${session.sessionId === this.currentSession?.sessionId ? 'active' : ''}`;
+          item.innerHTML = `
+            <div class="session-name" onclick="app.loadSession('${session.sessionId}')">${session.sessionName}</div>
+            <button class="session-delete" onclick="app.deleteSession('${session.sessionId}')">×</button>
+          `;
+          container.appendChild(item);
+        }
+      }
+
+      // 更新Session标题
+      updateSessionTitle(title) {
+        const titleElement = document.getElementById('session-title');
+        if (titleElement) {
+          titleElement.textContent = title;
+        }
+      }
+
+      // 更新温度
+      updateTemperature(value) {
+        this.config.api.temperature = value;
+        this.updateTemperatureDisplay(value);
+        this.saveConfig();
+      }
+
+      // 更新温度显示
+      updateTemperatureDisplay(value) {
+        const slider = document.getElementById('temperature-slider');
+        const display = document.getElementById('temperature-display');
+        const description = document.getElementById('temperature-description');
+
+        if (slider) slider.value = value;
+        if (display) display.textContent = `🌡️ ${value.toFixed(1)}`;
+
+        // 更新描述
+        if (description) {
+          if (value <= 0.3) {
+            description.textContent = '精确模式 - 适合代码、事实查询';
+          } else if (value <= 0.7) {
+            description.textContent = '平衡模式 - 适合日常对话';
+          } else if (value <= 1.2) {
+            description.textContent = '创意模式 - 适合写作、头脑风暴';
+          } else {
+            description.textContent = '随机模式 - 输出可能不稳定';
+          }
+        }
+      }
+
+      // 更新模型
+      updateModel(model) {
+        this.config.api.model = model;
+        if (this.api) {
+          this.api.updateConfig({ model });
+        }
+      }
+
+      // 更新余额
+      async updateBalance() {
+        if (!this.api) return;
+        
+        try {
+          const balance = await this.api.getBalance();
+          const balanceDisplay = document.getElementById('balance-display');
+          if (balanceDisplay) {
+            balanceDisplay.textContent = `余额: ¥${balance.balance.toFixed(2)}`;
+          }
+        } catch (error) {
+          console.error('获取余额失败:', error);
+        }
+      }
+
+      // 切换主题
+      toggleTheme() {
+        const newTheme = this.config.ui.theme === 'light' ? 'dark' : 'light';
+        this.setTheme(newTheme);
+        this.config.ui.theme = newTheme;
+        this.saveConfig();
+      }
+
+      // 设置主题
+      setTheme(theme) {
+        document.body.className = theme;
+        const themeToggle = document.getElementById('theme-toggle');
+        if (themeToggle) {
+          themeToggle.textContent = theme === 'light' ? '🌙' : '☀️';
+        }
+      }
+
+      // 切换分支地图
+      toggleBranchMap() {
+        const branchMap = document.getElementById('branch-map');
+        if (branchMap) {
+          branchMap.classList.toggle('visible');
+          if (branchMap.classList.contains('visible')) {
+            this.renderBranchMap();
+          }
+        }
+      }
+
+      // 渲染分支地图
+      renderBranchMap() {
+        const container = document.getElementById('branch-map-content');
+        if (!container || !this.currentSession?.tree) return;
+
+        container.innerHTML = '';
+        this.renderTreeNode(this.currentSession.tree, container, 0);
+      }
+
+      // 渲染树节点
+      renderTreeNode(node, container, depth) {
+        const nodeDiv = document.createElement('div');
+        nodeDiv.className = `tree-node ${node.type}`;
+        nodeDiv.style.marginLeft = `${depth * 20}px`;
+
+        const isCurrentPath = this.currentSession.currentBranchPath.includes(node.id);
+        if (isCurrentPath) {
+          nodeDiv.classList.add('current');
+        }
+
+        const summary = node.summary || node.content.substring(0, 30) + '...';
+        nodeDiv.innerHTML = `
+          <div class="node-icon">${node.type === 'user' ? '👤' : '🤖'}</div>
+          <div class="node-content">${summary}</div>
+          ${node.children?.length > 1 ? `<div class="branch-count">分支 ${node.children.length}</div>` : ''}
+        `;
+
+        nodeDiv.addEventListener('click', () => {
+          this.jumpToMessage(node.id);
+        });
+
+        container.appendChild(nodeDiv);
+
+        // 渲染子节点
+        if (node.children) {
+          for (const child of node.children) {
+            this.renderTreeNode(child, container, depth + 1);
+          }
+        }
+      }
+
+      // 跳转到消息
+      jumpToMessage(messageId) {
+        const messageElement = document.getElementById(`message-${messageId}`);
+        if (messageElement) {
+          messageElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          messageElement.classList.add('highlight');
+          setTimeout(() => messageElement.classList.remove('highlight'), 2000);
+        }
+      }
+
+      // 显示消息
+      showMessage(message, type = 'info') {
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `message-toast ${type}`;
+        messageDiv.textContent = message;
+        document.body.appendChild(messageDiv);
+        
+        setTimeout(() => {
+          messageDiv.remove();
+        }, 3000);
+      }
+
+      // 显示错误
+      showError(message) {
+        this.showMessage(message, 'error');
+      }
+
+      // 清理
+      cleanup() {
+        this.storage.cleanup();
+        sessionManager.cleanup();
+      }
+    }
+
+    // 创建全局应用实例
+    const app = new DeepSeekChat();
+
+    // 页面加载完成后初始化
+    document.addEventListener('DOMContentLoaded', () => {
+      app.init();
+    });
+
+    // 页面卸载前清理
+    window.addEventListener('beforeunload', () => {
+      app.cleanup();
+    });
+  </script>
+</body>
+</html>

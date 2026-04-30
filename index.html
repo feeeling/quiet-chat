@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DeepSeek对话工具</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>">
+</head>
+<body>
+  <!-- 顶部导航 -->
+  <header class="header">
+    <div class="header-left">
+      <div class="logo">🤖 DeepSeek Chat</div>
+      <select id="model-select" class="model-select">
+        <option value="deepseek-v4-pro">DeepSeek V4 Pro</option>
+        <option value="deepseek-v4-flash">DeepSeek V4 Flash</option>
+      </select>
+    </div>
+    <div class="header-right">
+      <button id="settings-btn" class="btn-icon" title="设置">⚙️</button>
+      <button id="theme-toggle" class="btn-icon" title="切换主题">🌙</button>
+      <button id="branch-map-btn" class="btn-icon" title="分支地图">🗺️</button>
+      <div class="balance-display" id="balance-display">
+        余额: 请先解锁
+      </div>
+    </div>
+  </header>
+
+  <!-- 主容器 -->
+  <div class="main-container">
+    <!-- 侧边栏 -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <button id="new-session-btn" class="btn btn-primary" style="width: 100%;">
+          ➕ 新建对话
+        </button>
+      </div>
+      
+      <!-- Session列表 -->
+      <div id="session-list" class="session-list">
+        <!-- 动态生成 -->
+      </div>
+    </aside>
+
+    <!-- 对话区域 -->
+    <main class="chat-area">
+      <!-- Session标题 -->
+      <div style="padding: 10px 20px; border-bottom: 1px solid var(--border-color); background-color: var(--bg-secondary);">
+        <h2 id="session-title" style="font-size: 16px; color: var(--text-color);">新对话</h2>
+      </div>
+      
+      <!-- 对话内容 -->
+      <div id="conversation-container" class="conversation-container">
+        <!-- 动态生成 -->
+      </div>
+      
+      <!-- 流式输出区域 -->
+      <div id="stream-output" class="stream-output" style="display: none;">
+        <!-- 动态生成 -->
+      </div>
+      
+      <!-- 输入区域 -->
+      <div class="input-area">
+        <!-- 温度控制 -->
+        <div class="temperature-control">
+          <span class="temperature-display" id="temperature-display">🌡️ 0.7</span>
+          <input 
+            type="range" 
+            id="temperature-slider" 
+            class="temperature-slider" 
+            min="0" 
+            max="2" 
+            step="0.1" 
+            value="0.7"
+          >
+          <span class="temperature-description" id="temperature-description">平衡模式 - 适合日常对话</span>
+        </div>
+        
+        <!-- 输入框 -->
+        <div class="input-container">
+          <textarea 
+            id="message-input" 
+            class="message-input" 
+            placeholder="输入消息... (Shift+Enter换行，Enter发送)"
+            rows="1"
+          ></textarea>
+          <button id="send-btn" class="send-btn">发送</button>
+          <button id="stop-btn" class="stop-btn" style="display: none;">停止</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- 分支地图 -->
+  <div id="branch-map" class="branch-map">
+    <div class="branch-map-header">
+      <div class="branch-map-title">🗺️ 分支地图</div>
+      <button class="branch-map-close" onclick="document.getElementById('branch-map').classList.remove('visible')">×</button>
+    </div>
+    <div id="branch-map-content" class="branch-map-content">
+      <!-- 动态生成 -->
+    </div>
+  </div>
+
+  <!-- 设置向导（首次使用） -->
+  <div id="setup-modal" class="modal" style="display: none;">
+    <div class="modal-content modal-large">
+      <div class="modal-header">
+        <h2>🔐 初始设置</h2>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="setup-api-key">DeepSeek API Key:</label>
+          <input 
+            type="password" 
+            id="setup-api-key" 
+            class="form-input" 
+            placeholder="输入您的API Key..."
+          >
+          <div class="form-hint">可在 <a href="https://platform.deepseek.com/api_keys" target="_blank">DeepSeek平台</a> 获取</div>
+        </div>
+        
+        <div class="form-group">
+          <label for="setup-password">设置主密码:</label>
+          <input 
+            type="password" 
+            id="setup-password" 
+            class="form-input" 
+            placeholder="至少8位，用于加密API Key"
+          >
+          <div class="form-hint">密码用于加密您的API Key，请牢记</div>
+        </div>
+        
+        <div class="form-group">
+          <label for="setup-password-confirm">确认密码:</label>
+          <input 
+            type="password" 
+            id="setup-password-confirm" 
+            class="form-input" 
+            placeholder="再次输入密码"
+          >
+        </div>
+
+        <div class="security-warning">
+          <h4>⚠️ 安全警告</h4>
+          <ul>
+            <li>主密码用于加密您的API Key</li>
+            <li>忘记后需要配置新的API KEY</li>
+            <li>API Key存储在本地浏览器中</li>
+            <li>请勿将配置了API KEY的本程序发送给他人，以免API KEY被滥用</li>
+          </ul>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" onclick="app.handleSetup()">完成设置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 密码输入框 -->
+  <div id="password-modal" class="modal" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>🔐 输入密码</h2>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="password-input">主密码:</label>
+          <input 
+            type="password" 
+            id="password-input" 
+            class="form-input" 
+            placeholder="输入密码以解锁"
+            onkeydown="if(event.key==='Enter')app.handlePassword()"
+          >
+          <div class="form-hint">输入密码以解锁API Key</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" onclick="app.handlePassword()">解锁</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 安全警告（首次设置后显示） -->
+  <div id="security-warning-modal" class="modal" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>⚠️ 安全提示</h2>
+      </div>
+      <div class="modal-body">
+        <div class="security-info">
+          <h4>您的API Key已加密存储在浏览器本地存储中</h4>
+          
+          <h4>风险说明:</h4>
+          <ul>
+            <li>本地存储的API Key可能被恶意脚本窃取</li>
+            <li>如果他人能访问您的电脑，可能查看</li>
+            <li>建议定期更换API Key</li>
+            <li>不要将配置了API KEY的本程序发送给他人</li>
+          </ul>
+
+          <h4>安全建议:</h4>
+          <ul>
+            <li>设置强密码（至少8位）</li>
+            <li>不要在公共电脑上使用</li>
+            <li>定期检查API使用情况</li>
+          </ul>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="app.hideSecurityWarning()">不再提示</button>
+        <button class="btn btn-primary" onclick="app.hideSecurityWarning()">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 设置界面 -->
+  <div id="settings-modal" class="modal" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>⚙️ 设置</h2>
+        <button class="modal-close" onclick="app.hideSettingsModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="settings-section">
+          <h3>安全设置</h3>
+          
+          <div class="settings-item">
+            <label>API Key状态:</label>
+            <span id="api-key-display">已设置</span>
+            <button class="btn btn-secondary btn-sm" onclick="app.changeApiKey()">修改</button>
+          </div>
+          
+          <div class="settings-item">
+            <label>修改密码:</label>
+            <button class="btn btn-secondary btn-sm" onclick="app.changePassword()">修改密码</button>
+          </div>
+          
+          <div class="settings-item">
+            <label>会话超时:</label>
+            <select id="timeout-select" class="form-select">
+              <option value="15">15分钟</option>
+              <option value="30">30分钟</option>
+              <option value="60" selected>1小时</option>
+              <option value="120">2小时</option>
+              <option value="240">4小时</option>
+              <option value="0">永不超时</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <h3>关于</h3>
+          <p>DeepSeek对话工具 v1.0</p>
+          <p>基于DeepSeek API构建的本地对话工具</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" onclick="app.saveSettings()">保存设置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 消息提示 -->
+  <div id="message-container"></div>
+
+  <!-- 加载脚本 -->
+  <script src="config.js"></script>
+  <script src="crypto.js"></script>
+  <script src="session.js"></script>
+  <script src="api.js"></script>
+  <script src="storage.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
