@@ -69,7 +69,7 @@
       </div>
       <div class="section">
         <h3>关于</h3>
-        <p>Quiet Chat v1.0 · DeepSeek API · Svelte 5</p>
+        <p>绪 v1.0 · DeepSeek API · Svelte 5</p>
       </div>
       <div class="modal-actions">
         <button class="btn btn-primary" onclick={save}>保存设置</button>

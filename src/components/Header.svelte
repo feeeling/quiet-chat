@@ -6,7 +6,7 @@
 
 <header class="header">
   <div class="left">
-    <span class="logo">🤖 Quiet Chat</span>
+    <span class="logo">绪</span>
     <select class="model-select" value={chat.currentModel} onchange={(e) => chat.setModel(e.target.value)}>
       {#each CHAT_CONFIG.models as m}
         <option value={m.id}>{m.name}</option>
