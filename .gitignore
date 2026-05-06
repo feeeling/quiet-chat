@@ -1,36 +1,26 @@
-# DeepSeek对话工具 - Git忽略文件
-
 # 敏感信息
 *.env
 .env.local
-.env.*.local
 
-# 本地存储数据（浏览器localStorage不会被提交，但以防万一）
-conversations/
-*.json
-
-# 设计文档（给自己看，不提交到github）
+# 设计文档（不提交）
 docs/
+
+# 构建输出
+dist/
+node_modules/
 
 # 系统文件
 .DS_Store
 Thumbs.db
 desktop.ini
 
-# 编辑器文件
+# 编辑器
 .vscode/
 .idea/
 *.swp
 *.swo
-*~
 
 # 临时文件
 *.tmp
 *.bak
 *.log
-
-# 构建输出（可选，如果想保留发布版可以注释掉）
-# dist/
-
-# 依赖目录
-node_modules/
