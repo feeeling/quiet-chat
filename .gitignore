@@ -20,6 +20,14 @@ desktop.ini
 *.swp
 *.swo
 
+# 设计文档 + 项目入口（不提交）
+docs/
+AGENTS.md
+
+# 调试工具配置
+agent-browser.json
+screenshots/
+
 # 临时文件
 *.tmp
 *.bak
